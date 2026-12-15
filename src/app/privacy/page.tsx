@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 
 export const metadata: Metadata = {
-  title: "Privacy policy — AgriFlow",
+  title: "Privacy policy — IndicaFert",
   description:
-    "How the AgriFlow sales app from Daichi International collects, uses, shares, and protects location, photos, and account data.",
+    "How the IndicaFert sales app from Daichi International collects, uses, shares, and protects location, photos, and account data.",
 };
 
 const LAST_UPDATED = "30 November 2026";
-const PRIVACY_EMAIL = "accounts@daichi-international.in";
+const PRIVACY_EMAIL = "info@daichi-international.in";
 
 const sections = [
   { id: "about", title: "About this policy" },
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
           />
           <div className="leading-tight">
             <p className="text-lg font-bold tracking-tight text-slate-900">Daichi International</p>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">AgriFlow sales app</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">IndicaFert sales app</p>
           </div>
         </div>
       </header>
@@ -78,8 +78,8 @@ export default function PrivacyPage() {
           <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Privacy policy</h1>
           <p className="text-sm text-slate-500">Last updated {LAST_UPDATED}</p>
           <p className="leading-7 text-slate-700">
-            This policy explains what the AgriFlow Android app and its server collect, why, who can see it, and the
-            choices you have. AgriFlow is a work app for the sales staff of Daichi International. It is not offered to
+            This policy explains what the IndicaFert Android app and its server collect, why, who can see it, and the
+            choices you have. IndicaFert is a work app for the sales staff of Daichi International. It is not offered to
             the public.
           </p>
         </div>
@@ -101,7 +101,7 @@ export default function PrivacyPage() {
 
         <Section id="about" index={n("about")} title={title("about")}>
           <p>
-            This policy covers the AgriFlow Android app (package <code className="text-sm">com.daichi.agriflow</code>)
+            This policy covers the IndicaFert Android app (package <code className="text-sm">com.daichi.indicafert</code>)
             and the Daichi server it connects to. Your login is created by Daichi International; you cannot create an
             account in the app. By using the app for your work you are informed of the processing described here. Where
             this policy asks for your consent, such as for My tracking, the app asks you in the app before it starts.
@@ -171,7 +171,7 @@ export default function PrivacyPage() {
                 while tracking runs.
               </>,
               "Tracking stops when you turn it off or sign out. Points are not sent outside 9:00 to 20:00.",
-              "If you allow location only while using the app, points are sent only while AgriFlow is open.",
+              "If you allow location only while using the app, points are sent only while IndicaFert is open.",
             ]}
           />
         </Section>
@@ -241,11 +241,11 @@ export default function PrivacyPage() {
         </Section>
 
         <Section id="service-providers" index={n("service-providers")} title={title("service-providers")}>
-          <p>We use these providers to run AgriFlow. They process data on our behalf:</p>
+          <p>We use these providers to run IndicaFert. They process data on our behalf:</p>
           <List
             items={[
-              "Render: hosts the AgriFlow server.",
-              "MongoDB Atlas: stores the AgriFlow database.",
+              "Render: hosts the IndicaFert server.",
+              "MongoDB Atlas: stores the IndicaFert database.",
               "Vercel: hosts the Daichi web dashboard and this page.",
               "Google: Android location services on your phone, and Google Maps when the trail map is shown.",
               "Email delivery (Resend or our mail server): sends work reports to Daichi management.",
@@ -305,7 +305,7 @@ export default function PrivacyPage() {
         </Section>
 
         <Section id="children" index={n("children")} title={title("children")}>
-          <p>AgriFlow is for Daichi International staff only. It is not meant for children.</p>
+          <p>IndicaFert is for Daichi International staff only. It is not meant for children.</p>
         </Section>
 
         <Section id="changes" index={n("changes")} title={title("changes")}>
