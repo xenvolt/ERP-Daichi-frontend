@@ -247,7 +247,8 @@ export default function PrivacyPage() {
               "Render: hosts the IndicaFert server.",
               "MongoDB Atlas: stores the IndicaFert database.",
               "Vercel: hosts the Daichi web dashboard and this page.",
-              "Google: Android location services on your phone, and Google Maps when the trail map is shown.",
+              "Google: Android location services on your phone.",
+              "OpenStreetMap: supplies the map images when the trail map is shown. Your phone requests the map area being viewed; your location points stay inside IndicaFert.",
               "Email delivery (Resend or our mail server): sends work reports to Daichi management.",
             ]}
           />
