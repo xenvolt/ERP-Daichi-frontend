@@ -295,7 +295,7 @@ export default function PrivacyPage() {
 
         <Section id="deletion" index={n("deletion")} title={title("deletion")}>
           <p>
-            In the app, open <strong>Profile</strong> and choose <strong>Ask to delete my account</strong>, or email{" "}
+            IndicaFert logins are created by Daichi for its staff. To delete yours, email{" "}
             <a href={`mailto:${PRIVACY_EMAIL}`} className="text-emerald-800 underline underline-offset-4">
               {PRIVACY_EMAIL}
             </a>{" "}
