@@ -106,10 +106,6 @@ export function Sidebar() {
           <Logo variant="sidebar" inverted className="scale-[0.98]" />
         </div>
         <NavLinks />
-        <div className="border-t border-slate-800/80 p-4">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Daichi</p>
-          <p className="text-xs text-slate-400">Daichi International</p>
-        </div>
       </aside>
 
       {/* Mobile drawer */}
@@ -147,10 +143,6 @@ export function Sidebar() {
             </button>
           </div>
           <NavLinks onNavigate={closeMobile} />
-          <div className="border-t border-slate-800/80 p-4">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Daichi</p>
-            <p className="text-xs text-slate-400">Daichi International</p>
-          </div>
         </aside>
       </div>
     </>

@@ -65,6 +65,7 @@ export default function PrivacyPage() {
             height={56}
             className="h-14 w-auto object-contain"
             priority
+            unoptimized
           />
           <div className="leading-tight">
             <p className="text-lg font-bold tracking-tight text-slate-900">Daichi International</p>

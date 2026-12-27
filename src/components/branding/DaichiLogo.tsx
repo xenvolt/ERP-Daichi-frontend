@@ -30,6 +30,7 @@ export function DaichiLogo({ className, size = "md", showText = false, inverted 
         className="h-auto w-auto object-contain"
         style={{ maxHeight: dim.height, maxWidth: dim.width }}
         priority
+        unoptimized
       />
       {showText && (
         <div className={cn("flex flex-col leading-tight", dim.text)}>
