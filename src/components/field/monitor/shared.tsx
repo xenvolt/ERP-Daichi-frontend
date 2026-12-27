@@ -11,6 +11,7 @@ export type TeamRow = {
   employeeId: string;
   zoneName: string;
   status: string;
+  hidden: boolean;
   trackingOn: boolean;
   lastSeenAt: string | null;
   lastLocation: { latitude: number; longitude: number } | null;
@@ -33,7 +34,7 @@ export type TeamRow = {
   collectionAchievement: number | null;
 };
 
-export type Person = { id: string; name: string; email: string; phone: string; employeeId: string; zoneName: string; status: string };
+export type Person = { id: string; name: string; email: string; phone: string; employeeId: string; zoneName: string; status: string; hidden: boolean };
 
 export const time = (v: string | Date | null | undefined) =>
   v ? new Date(v).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "—";
