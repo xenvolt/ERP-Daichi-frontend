@@ -45,9 +45,9 @@ const actions = [
 ];
 
 const teamAction = {
-  title: "Team field activity",
-  description: "Daily reports, visits, and live tracking",
-  href: "/dashboard/field/team",
+  title: "Sales team monitor",
+  description: "Routes, reports, odometer photos and performance",
+  href: "/dashboard/sales-team",
   icon: Users,
   color: "bg-emerald-50 text-emerald-700 border-emerald-100",
 };

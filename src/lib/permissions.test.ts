@@ -5,7 +5,8 @@ import { APP_ROLES, isPathBlockedForRole } from "./permissions";
 const pages = [
   "/dashboard",
   "/dashboard/field",
-  "/dashboard/field/team",
+  "/dashboard/sales-team",
+  "/dashboard/sales-team/abc",
   "/dashboard/field/daily-log",
   "/dashboard/field/activity",
   "/dashboard/field/closing",
@@ -60,6 +61,7 @@ const pages = [
 const sidebar = [
   { href: "/dashboard", roles: ["SALES_MARKETING", "MANAGEMENT_ADMIN", "PRODUCTION_LOGISTICS", "ACCOUNT"] },
   { href: "/dashboard/field", roles: ["SALES_MARKETING"] },
+  { href: "/dashboard/sales-team", roles: ["MANAGEMENT_ADMIN"] },
   { href: "/dashboard/dealers", roles: ["SALES_MARKETING", "MANAGEMENT_ADMIN", "ACCOUNT"] },
   { href: "/dashboard/products", roles: ["SALES_MARKETING", "MANAGEMENT_ADMIN", "PRODUCTION_LOGISTICS", "ACCOUNT"] },
   { href: "/dashboard/orders", roles: ["SALES_MARKETING", "MANAGEMENT_ADMIN", "PRODUCTION_LOGISTICS", "ACCOUNT"] },
@@ -168,7 +170,11 @@ describe("role route guards", () => {
     assert.equal(isPathBlockedForRole("/dashboard/field/closing", "SALES_MARKETING"), false);
     assert.equal(isPathBlockedForRole("/dashboard/field/tracking", "SALES_MARKETING"), false);
     assert.equal(isPathBlockedForRole("/dashboard/field", "MANAGEMENT_ADMIN"), true);
-    assert.equal(isPathBlockedForRole("/dashboard/field/team", "MANAGEMENT_ADMIN"), true);
+    assert.equal(isPathBlockedForRole("/dashboard/sales-team", "MANAGEMENT_ADMIN"), false);
+    assert.equal(isPathBlockedForRole("/dashboard/sales-team/abc", "MANAGEMENT_ADMIN"), false);
+    for (const role of ["SALES_MARKETING", "PRODUCTION_LOGISTICS", "ACCOUNT"]) {
+      assert.equal(isPathBlockedForRole("/dashboard/sales-team/abc", role), true, `${role} must not see the sales team monitor`);
+    }
     assert.equal(isPathBlockedForRole("/dashboard/field/tracking", "MANAGEMENT_ADMIN"), true);
     assert.equal(isPathBlockedForRole("/dashboard/inventory", "MANAGEMENT_ADMIN"), false);
     assert.equal(isPathBlockedForRole("/dashboard/reports/field", "MANAGEMENT_ADMIN"), false);

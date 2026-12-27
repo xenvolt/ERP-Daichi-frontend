@@ -13,17 +13,21 @@ type Props = {
   points: MapPoint[];
   trail?: boolean;
   height?: number;
+  /** Extra pins drawn on top and not joined into the trail, for example dealer visits. */
+  markers?: MapPoint[];
 };
 
 /**
  * Lightweight OSM map (no extra npm map SDK). Loads Leaflet from CDN only when rendered.
  */
-export function FieldMap({ points, trail = false, height = 360 }: Props) {
+export function FieldMap({ points, trail = false, height = 360, markers = [] }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  // Rebuild the map only when what it shows changes, not on every parent render.
+  const signature = JSON.stringify([points, markers, trail]);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || points.length === 0) return;
+    if (!el || points.length + markers.length === 0) return;
     let map: any;
     let cancelled = false;
 
@@ -39,7 +43,8 @@ export function FieldMap({ points, trail = false, height = 360 }: Props) {
     const start = async () => {
       const L = await loadLeaflet();
       if (cancelled || !ref.current) return;
-      map = L.map(ref.current).setView([points[0].lat, points[0].lng], 12);
+      const first = points[0] || markers[0];
+      map = L.map(ref.current).setView([first.lat, first.lng], 12);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap",
       }).addTo(map);
@@ -56,7 +61,13 @@ export function FieldMap({ points, trail = false, height = 360 }: Props) {
       if (trail && latlngs.length > 1) {
         L.polyline(latlngs, { color: "#047857", weight: 3 }).addTo(map);
       }
-      map.fitBounds(latlngs, { padding: [24, 24], maxZoom: 14 });
+      markers.forEach((m) => {
+        L.circleMarker([m.lat, m.lng], { radius: 10, color: "#ffffff", weight: 2, fillColor: m.color || "#2563eb", fillOpacity: 1 })
+          .addTo(map)
+          .bindPopup(m.label || `${m.lat.toFixed(5)}, ${m.lng.toFixed(5)}`);
+      });
+      const bounds = [...latlngs, ...markers.map((m) => [m.lat, m.lng] as [number, number])];
+      map.fitBounds(bounds, { padding: [24, 24], maxZoom: 14, animate: false });
     };
 
     void start();
@@ -64,9 +75,10 @@ export function FieldMap({ points, trail = false, height = 360 }: Props) {
       cancelled = true;
       map?.remove();
     };
-  }, [points, trail]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
 
-  if (points.length === 0) {
+  if (points.length + markers.length === 0) {
     return (
       <div className="flex items-center justify-center rounded-lg border bg-muted/40 text-sm text-muted-foreground" style={{ height }}>
         No location points yet

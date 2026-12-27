@@ -84,6 +84,7 @@ export const roleBlockedPrefixes: Record<string, string[]> = {
   ],
   PRODUCTION_LOGISTICS: [
     "/dashboard/field",
+    "/dashboard/sales-team",
     "/dashboard/recommendations",
     "/dashboard/billing",
     "/dashboard/dealers",
@@ -100,6 +101,7 @@ export const roleBlockedPrefixes: Record<string, string[]> = {
   ],
   ACCOUNT: [
     "/dashboard/field",
+    "/dashboard/sales-team",
     "/dashboard/recommendations",
     "/dashboard/logistics",
     "/dashboard/inventory",
@@ -119,7 +121,7 @@ export const roleBlockedPrefixes: Record<string, string[]> = {
     "/dashboard/products/new",
     "/dashboard/reports",
     "/dashboard/finance",
-    "/dashboard/field/team",
+    "/dashboard/sales-team",
   ],
 };
 
