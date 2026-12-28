@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, ChevronLeft, ChevronRight, Eye, EyeOff, MapPin, Search } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -24,9 +24,8 @@ export default function SalesTeamMonitorPage() {
 function SalesTeamMonitor() {
   const today = dateKeyIST();
   const [date, setDate] = useState(useSearchParams().get("date") || today);
-  const [allRows, setRows] = useState<TeamRow[]>([]);
+  const [rows, setRows] = useState<TeamRow[]>([]);
   const [query, setQuery] = useState("");
-  const [showHidden, setShowHidden] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,29 +42,10 @@ function SalesTeamMonitor() {
       .finally(() => setLoading(false));
   }, [date]);
 
-  // Hidden accounts (test logins, the Play reviewer) stay out of the totals, alerts and map.
-  const rows = useMemo(() => allRows.filter((r) => !r.hidden), [allRows]);
-  const hiddenCount = allRows.length - rows.length;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = showHidden ? allRows : rows;
-    return q ? list.filter((r) => `${r.name} ${r.zoneName} ${r.employeeId}`.toLowerCase().includes(q)) : list;
-  }, [allRows, rows, query, showHidden]);
-
-  async function setHidden(row: TeamRow, hidden: boolean) {
-    if (hidden && !window.confirm(`Hide ${row.name} from the Sales team monitor? Use this for test or reviewer accounts. You can show them again later.`)) return;
-    const res = await apiFetch(`/api/field-monitor/people/${row.id}/visibility`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ hidden }),
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      alert(data.error || "Could not update");
-      return;
-    }
-    setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, hidden } : r)));
-  }
+    return q ? rows.filter((r) => `${r.name} ${r.zoneName} ${r.employeeId}`.toLowerCase().includes(q)) : rows;
+  }, [rows, query]);
 
   const isToday = date === today;
   const count = (f: (r: TeamRow) => boolean) => rows.filter(f).length;
@@ -156,22 +136,14 @@ function SalesTeamMonitor() {
             </CardContent>
           </Card>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative w-full max-w-sm">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input placeholder="Search name, zone or employee ID" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
-            </div>
-            {hiddenCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={() => setShowHidden((v) => !v)}>
-                {showHidden ? <EyeOff className="mr-1 h-4 w-4" /> : <Eye className="mr-1 h-4 w-4" />}
-                {showHidden ? "Leave out hidden accounts" : `Show hidden accounts (${hiddenCount})`}
-              </Button>
-            )}
+          <div className="relative max-w-sm">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input placeholder="Search name, zone or employee ID" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {shown.map((r) => (
-              <PersonCard key={r.id} row={r} date={date} isToday={isToday} onHide={(h) => void setHidden(r, h)} />
+              <PersonCard key={r.id} row={r} date={date} isToday={isToday} />
             ))}
             {shown.length === 0 && <p className="text-sm text-muted-foreground">No salespeople match.</p>}
           </div>
@@ -181,7 +153,7 @@ function SalesTeamMonitor() {
   );
 }
 
-function PersonCard({ row: r, date, isToday, onHide }: { row: TeamRow; date: string; isToday: boolean; onHide: (hidden: boolean) => void }) {
+function PersonCard({ row: r, date, isToday }: { row: TeamRow; date: string; isToday: boolean }) {
   const status = r.status !== "ACTIVE" ? (
     <Chip tone="gray">Inactive</Chip>
   ) : r.noRecentPing ? (
@@ -197,7 +169,7 @@ function PersonCard({ row: r, date, isToday, onHide }: { row: TeamRow; date: str
   return (
     <Link
       href={`/dashboard/sales-team/${r.id}?date=${date}`}
-      className={`group block rounded-xl border bg-white p-4 transition hover:border-emerald-300 hover:shadow-md ${r.hidden ? "opacity-60" : ""}`}
+      className="group block rounded-xl border bg-white p-4 transition hover:border-emerald-300 hover:shadow-md"
     >
       <div className="flex items-start gap-3">
         <Avatar name={r.name} />
@@ -229,21 +201,6 @@ function PersonCard({ row: r, date, isToday, onHide }: { row: TeamRow; date: str
       <div className="mt-3">
         <p className="mb-1 text-xs font-medium text-muted-foreground">Sales today</p>
         <Progress done={r.salesAchievement} target={r.salesTarget} />
-      </div>
-
-      <div className="mt-3 flex justify-end border-t pt-2">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onHide(!r.hidden);
-          }}
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-        >
-          {r.hidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-          {r.hidden ? "Show in monitor" : "Hide from monitor"}
-        </button>
       </div>
     </Link>
   );
