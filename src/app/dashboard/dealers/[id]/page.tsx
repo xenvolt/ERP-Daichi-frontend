@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { GradeBadge } from "@/components/shared/GradeBadge";
-import { Download, Upload } from "lucide-react";
+import { Download, Trash2, Upload } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { apiFetch } from "@/lib/api";
 import { gradeFromCreditLimit } from "@/lib/dealer-grade";
@@ -56,6 +56,27 @@ export default function DealerDetailPage() {
   const params = useParams();
   const { data: session, status: sessionStatus } = useSession();
   const showDocuments = session?.user?.role !== "SALES_MARKETING";
+  const isAdmin = session?.user?.role === "MANAGEMENT_ADMIN";
+  const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
+
+  const deleteDealer = async () => {
+    if (!dealer) return;
+    const ok = window.confirm(
+      `Delete ${dealer.firmName || "this dealer"}?\n\nIt will disappear from the dealer list on the website and in the app, and no new orders can be placed for it. Past orders, invoices, payments and statements stay. This cannot be undone.`
+    );
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      const res = await apiFetch(`/api/daichi-dealers/${dealer.id || params.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not delete the dealer");
+      router.push("/dashboard/dealers");
+    } catch (e) {
+      setToast({ type: "error", message: (e as Error).message });
+      setDeleting(false);
+    }
+  };
   const [dealer, setDealer] = useState<DaichiDealerDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [previewUrls, setPreviewUrls] = useState<
@@ -307,6 +328,17 @@ export default function DealerDetailPage() {
               Live synced dealer data for ERP
             </p>
         </div>
+        {isAdmin && (
+          <Button
+            variant="outline"
+            className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+            onClick={() => void deleteDealer()}
+            disabled={deleting}
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            {deleting ? "Deleting…" : "Delete dealer"}
+          </Button>
+        )}
       </div>
 
       {toast && (

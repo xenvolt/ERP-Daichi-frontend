@@ -121,6 +121,21 @@ export default function UsersPage() {
       .finally(() => setLoading(false));
   };
 
+  const deleteUser = async (user: UserRow) => {
+    const ok = window.confirm(
+      `Delete ${user.fullName} (${user.email})?\n\nThey will not be able to sign in again, on the website or the app. Orders and reports they created stay, with their name on them. This cannot be undone.`
+    );
+    if (!ok) return;
+    const res = await apiFetch(`/api/users/${user.id}`, { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      window.alert(data.error || "Could not delete the user");
+      return;
+    }
+    setUsers((prev) => prev.filter((u) => u.id !== user.id));
+    setNotice(`${user.fullName} was deleted.`);
+  };
+
   useEffect(() => {
     loadUsers();
     apiFetchJsonArray<ZoneOption>("/api/zones")
@@ -297,9 +312,21 @@ export default function UsersPage() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button variant="outline" size="sm" onClick={() => openEdit(user)}>
-                            Edit
-                          </Button>
+                          <div className="flex justify-end gap-2">
+                            <Button variant="outline" size="sm" onClick={() => openEdit(user)}>
+                              Edit
+                            </Button>
+                            {user.id !== session?.user?.id && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+                                onClick={() => void deleteUser(user)}
+                              >
+                                Delete
+                              </Button>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     );
